@@ -1,6 +1,8 @@
 import {useState} from "react";
+import {useRegisterUserMutation} from "../../features/api/accountApi.ts";
+import {createToken} from "../../utils/constants.ts";
+import {setToken} from "../../features/token/tokenSlice.ts";
 import {useAppDispatch} from "../../app/hooks.ts";
-import {registerUser} from "../../features/api/accountApi.ts";
 
 const SignUp = () => {
 
@@ -9,9 +11,19 @@ const SignUp = () => {
     const [firstName, setFirstName] = useState('');
     const [lastName, setLastName] = useState('');
     const dispatch = useAppDispatch();
+    const [registerUser] = useRegisterUserMutation();
 
-    const handleClickSignUp = () => {
-        dispatch(registerUser({login, password, firstName, lastName}));
+    const handleClickSignUp = async () => {
+        try {
+            const {data, error} = await registerUser({login, password, firstName, lastName});
+            if (error) {
+                console.log('registration error', error);
+            } else {
+                dispatch(setToken(createToken(data.login, password)));
+            }
+        } catch (e) {
+            console.log('unknown error', e);
+        }
     }
 
     const handleClickClear = () => {
